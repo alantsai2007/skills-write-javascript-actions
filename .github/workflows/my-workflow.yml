@@ -4,6 +4,10 @@ on:
   issues:
     types: [labeled]
 
+permissions:
+  issues: write
+  contents: read
+
 jobs:
   action:
     if: ${{ !github.event.repository.is_template }}
@@ -11,5 +15,20 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
       - name: ha-ha
+        id: joke
         uses: ./.github/actions/joke-action
+
+      - name: Comment with joke
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const joke = `${{ steps.joke.outputs.joke-output }}`;
+            const issue_number = context.issue.number;
+            github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number,
+              body: `😂 Here's a joke for you:\n\n${joke}`
+            });
